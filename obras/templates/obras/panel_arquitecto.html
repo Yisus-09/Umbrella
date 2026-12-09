@@ -1,0 +1,27 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Panel del arquitecto · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Panel del arquitecto</h1>
+<p class="subtitulo">Hola, {{ user.username }}. Aquí controlas tus obras y tu personal.</p>
+
+<section class="tarjetas">
+  <article class="tarjeta">
+    <h2>Obras</h2>
+    <p class="numero">{{ total_obras }}</p>
+    <a class="boton" href="{% url 'obras_lista' %}">Ver obras</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Maestros</h2>
+    <p class="numero">{{ total_trabajadores }}</p>
+    <a class="boton" href="{% url 'maestros_lista' %}">Ver maestros</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Asistencia</h2>
+    <p>Registra quién fue a cada obra.</p>
+    <a class="boton" href="{% url 'asistencia_registro' %}">Registrar asistencia</a>
+  </article>
+  <article class="tarjeta"><h2>Avances por revisar</h2><p class="pronto">Próximamente: aprobar o rechazar avances.</p></article>
+  <article class="tarjeta"><h2>Pagos</h2><p class="pronto">Próximamente: salarios y pagos.</p></article>
+  <article class="tarjeta"><h2>Inventario y presupuestos</h2><p class="pronto">Próximamente.</p></article>
+</section>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}{{ obra.nombre }} · UMBRELLA{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'obras_lista' %}">&larr; Volver a obras</a></p>
+<h1>{{ obra.nombre }}</h1>
+<p class="subtitulo">Estado: {{ obra.get_estado_display }}</p>
+
+{% if es_gestor %}
+<p><a class="boton" href="{% url 'obra_editar' obra.pk %}">Editar obra y trabajadores</a></p>
+{% endif %}
+
+<section class="tarjeta">
+  <h2>Datos de la obra</h2>
+  <p><strong>Propietario:</strong> {{ obra.propietario|default:"—" }}</p>
+  <p><strong>Ubicación:</strong> {{ obra.ubicacion|default:"—" }}</p>
+  <p><strong>Fecha de inicio:</strong> {{ obra.fecha_inicio|date:"d/m/Y"|default:"—" }}</p>
+  <p><strong>Alcance (100% de la obra):</strong><br>{{ obra.alcance|linebreaksbr }}</p>
+  {% if es_gestor %}
+  <p><strong>Documentación:</strong><br>{{ obra.documentacion|urlize|linebreaksbr|default:"—" }}</p>
+  {% endif %}
+</section>
+
+<h2>Trabajadores asignados</h2>
+{% if obra.trabajadores.all %}
+<ul>
+  {% for t in obra.trabajadores.all %}<li>{{ t.nombre }}{% if t.cargo %} · {{ t.cargo }}{% endif %}</li>{% endfor %}
+</ul>
+{% else %}
+<p class="subtitulo">Aún no hay trabajadores asignados.</p>
+{% endif %}
+
+{% if es_gestor %}
+<h2>Metas</h2>
+<p>
+  Suma de pesos: <strong>{{ total_pesos }}%</strong>
+  {% if faltante == 0 %}
+    <span class="ok">✔ Completo</span>
+  {% else %}
+    <span class="error">Faltan {{ faltante }}% por repartir</span>
+  {% endif %}
+</p>
+
+{% if obra.metas.all %}
+<table class="tabla">
+  <thead><tr><th>Meta</th><th>Peso</th><th></th></tr></thead>
+  <tbody>
+    {% for meta in obra.metas.all %}
+    <tr>
+      <td>{{ meta.nombre }}</td>
+      <td>{{ meta.peso }}%</td>
+      <td>
+        <form method="post" action="{% url 'meta_eliminar' meta.pk %}">
+          {% csrf_token %}
+          <button class="boton boton-peligro" type="submit">Eliminar</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">Esta obra todavía no tiene metas.</p>
+{% endif %}
+
+{% if faltante > 0 %}
+<p><a class="boton" href="{% url 'meta_nueva' obra.pk %}">+ Agregar meta</a></p>
+{% endif %}
+
+<h2>Rubros</h2>
+{% if obra.rubros.all %}
+<table class="tabla">
+  <thead>
+    <tr><th>Rubro</th><th>Unidad</th><th>Cantidad</th><th>P. unitario</th><th>Total</th></tr>
+  </thead>
+  <tbody>
+    {% for rubro in obra.rubros.all %}
+    <tr>
+      <td><a href="{% url 'rubro_detalle' rubro.pk %}">{{ rubro.descripcion }}</a></td>
+      <td>{{ rubro.get_unidad_display }}</td>
+      <td>{{ rubro.cantidad }}</td>
+      <td>${{ rubro.precio_unitario }}</td>
+      <td>${{ rubro.total }}</td>
+    </tr>
+    {% endfor %}
+    <tr>
+      <th colspan="4">Total de la obra</th>
+      <th>${{ obra.total_rubros }}</th>
+    </tr>
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">Esta obra todavía no tiene rubros.</p>
+{% endif %}
+<p><a class="boton" href="{% url 'rubro_nuevo' obra.pk %}">+ Agregar rubro</a></p>
+{% endif %}
+{% endblock %}

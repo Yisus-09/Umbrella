@@ -1,0 +1,121 @@
+:root {
+  --fondo: #f2f1ee;
+  --tarjeta: #ffffff;
+  --texto: #1d252b;
+  --suave: #5b666e;
+  --linea: #c9ccc6;
+  --acento: #2c5f7c;
+  --error: #b8501d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 16px/1.55 "Roboto", "Segoe UI", system-ui, sans-serif;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 12px 24px;
+  background: var(--acento);
+  color: #fff;
+}
+.barra a { color: #fff; text-decoration: none; }
+.marca { font-weight: 700; font-size: 1.2rem; letter-spacing: .04em; }
+.menu { display: flex; gap: 16px; flex: 1; }
+.sesion { display: flex; align-items: center; gap: 12px; margin: 0; }
+
+.contenedor { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+h1 { font-size: 1.8rem; margin: 0 0 6px; }
+.subtitulo { color: var(--suave); }
+
+.boton {
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: #fff;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+.boton-claro { background: transparent; border-color: #fff; padding: 6px 14px; }
+
+.panel-login { max-width: 420px; margin: 48px auto; }
+.formulario {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 28px;
+}
+.formulario label { display: block; margin: 14px 0 4px; font-weight: 500; }
+.formulario input[type="text"],
+.formulario input[type="password"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  font: inherit;
+}
+.formulario .boton { width: 100%; margin-top: 20px; }
+.error { color: var(--error); font-weight: 500; }
+
+.mensajes { list-style: none; padding: 0; margin: 0 0 16px; }
+.mensajes li { padding: 10px 14px; border-radius: 6px; background: #e3edf2; }
+.mensajes li.error { background: #f6e3d9; }
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 18px;
+}
+.tarjeta h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.tarjeta .boton { display: inline-block; text-decoration: none; margin-top: 6px; }
+.panel-form { max-width: 560px; }
+.fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.fila input[type="date"] { padding: 8px; border: 1px solid var(--linea); border-radius: 6px; font: inherit; }
+.bloque { margin-bottom: 14px; }
+.casilla { display: block; padding: 4px 0; cursor: pointer; }
+.formulario textarea,
+.formulario select,
+.formulario input[type="number"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  font: inherit;
+}
+.formulario ul { list-style: none; padding: 0; margin: 4px 0; }
+.helptext { display: block; color: var(--suave); font-size: .9rem; }
+.errorlist { color: var(--error); list-style: none; padding: 0; margin: 4px 0; }
+.boton-peligro { background: var(--error); border-color: var(--error); padding: 6px 12px; }
+.ok { color: #2f6b3f; font-weight: 500; }
+.numero { font-size: 2rem; font-weight: 700; margin: 0; color: var(--acento); }
+.pronto { color: var(--suave); font-style: italic; }
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.tabla th, .tabla td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--linea); }
+.tabla th { background: #e3edf2; }
+
+.en-linea { display: inline; margin-left: 8px; }
+.formulario p { margin: 0 0 4px; }
+small.subtitulo { font-size: .85rem; }

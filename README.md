@@ -1,138 +1,52 @@
-# Umbrella
+# UMBRELLA
 
-Sistema web en desarrollo para la gestión administrativa de proyectos de construcción. El repositorio actual presenta una base funcional desarrollada con Django para la administración de perfiles, autenticación y control de acceso por roles, con la intención de ampliarse hacia la gestión de personal, herramientas, costos, pagos y presupuestos.
+Sistema web para gestionar obras de construcción: personal, avances, asistencia, inventario y presupuestos.
 
-## Objetivo del proyecto
+Hecho con Python, Django 3.2 y SQLite.
 
-El proyecto busca apoyar la operación de obras de construcción mediante la centralización de información relacionada con:
+## Roles
 
-- registro de personal y perfiles
-- control de asistencia
-- inventario de herramientas y equipos
-- costos directos e indirectos
-- pagos y seguimiento de personal
-- elaboración de presupuestos y desglose de obra
+- **Administrador:** puede hacer todo.
+- **Arquitecto:** crea obras, revisa avances y registra asistencia.
+- **Trabajador:** registra sus avances y ve solo su información.
 
-## Estado actual
+## Cómo ejecutarlo
 
-Actualmente, el sistema cuenta con una base funcional para gestión de usuarios y perfiles. Se ha implementado la autenticación del sistema, la gestión de usuarios por roles y el CRUD de perfiles.
-
-### Funcionalidades que sí están operando
-
-- autenticación de usuarios
-- login y logout
-- gestión de perfiles de arquitectos y trabajadores
-- permisos por tipo de usuario
-- edición y eliminación de perfiles con restricciones por rol
-- validación de formularios y pruebas básicas
-
-### Funcionalidades pendientes
-
-- registro de proyectos de construcción
-- control de asistencia
-- gestión de pagos y nómina
-- control de herramientas e inventario
-- registro de costos y gastos
-- generación de presupuestos y APU
-- reportes y análisis de obra
-
-## Alcance previsto
-
-El proyecto se encuentra en una etapa inicial. El alcance actual corresponde a la base del sistema; el alcance futuro contempla la expansión a un módulo completo de administración de obra, con énfasis en control operativo, presupuestación y costos.
-
-### Fases previstas
-
-- Fase 1: autenticación, perfiles y permisos
-- Fase 2: proyectos, asistencia y gestión de personal
-- Fase 3: inventario, costos y pagos
-- Fase 4: presupuestos, APU, reportes y análisis
-
-## Requisitos
-
-- Python 3.10
-- Django 3.2.25
-- SQLite para entorno de desarrollo
-- pip
-
-## Instalación
-
-1. Clonar el repositorio:
-
-```bash
-git clone https://github.com/wasiurko/Umbrella.git
-cd Umbrella/Crud
+```powershell
+$env:DJANGO_SECRET_KEY = & .\.venv\Scripts\python.exe -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver
 ```
 
-2. Crear un entorno virtual:
+Genera la clave en la terminal y no la subas al repositorio. En un hosting, configura `DJANGO_SECRET_KEY` como variable de entorno.
 
-```bash
-python3.10 -m venv .venv
-source .venv/bin/activate
-```
-
-3. Instalar dependencias:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-4. Ejecutar migraciones:
-
-```bash
-python manage.py migrate
-```
-
-5. Ingrese un usuario administrador:
-user: adm
-password: 123
-
-user: arq
-password: 123
-
-user: sano
-password: 123
-
-user: pato
-password: 123
-
-7. Iniciar la aplicación:
-
-```bash
-python manage.py runserver
-```
-
-La aplicación quedará disponible en http://127.0.0.1:8000/
+Luego abre http://127.0.0.1:8000/
 
 ## Estructura del proyecto
 
 ```text
-Umbrella/
-├── Crud/
-│   ├── configuracion/
-│   ├── inventario/
-│   ├── templates/
-│   ├── static/
-│   ├── manage.py
-│   ├── requirements.txt
-│   └── db.sqlite3
-├── README.md
-└── ...
+Umbral/
+├── configuracion/             # Ajustes globales y rutas principales de Django
+├── obras/                     # Aplicación: lógica, modelos, formularios y URLs
+│   ├── migrations/            # Cambios versionados del esquema de la base de datos
+│   ├── static/obras/css/      # CSS propio de la aplicación
+│   └── templates/             # HTML de la aplicación y plantilla de inicio de sesión
+├── db.sqlite3                 # Base de datos local
+├── manage.py                  # Comandos de administración de Django
+└── requirements.txt           # Dependencias de Python
 ```
 
-## Tecnologías utilizadas
+La aplicación se organiza por responsabilidad: `vistas.py` recibe las solicitudes y prepara datos; `models.py` define los datos; `forms.py` valida formularios; `urls.py` conecta direcciones con vistas; y `templates/` presenta las páginas. El CSS se sirve desde `static/`. A diferencia de Foodzy, que es HTML/CSS estático, Umbral usa Django para manejar usuarios, permisos y datos.
 
-- Python
-- Django
-- SQLite (integrado en VSCode)
-- HTML y CSS
+## Estado
 
-## Observaciones
-
-- El proyecto se encuentra en desarrollo.
-- La configuración actual está orientada a un entorno local.
-- Para producción, se recomienda revisar la configuración de seguridad, variables de entorno y base de datos.
-- Debido a la versión de Django, es recomendable utilizar Python 3.10.
-
-## Autor
-
-Jesus Guaygua
+- [x] Login y roles
+- [x] Paneles por rol
+- [x] Obras y metas
+- [x] Maestros (ficha completa)
+- [x] Rubros y APU
+- [x] Asistencia
+- [ ] Avances
+- [ ] Pagos
+- [ ] Inventario y presupuestos

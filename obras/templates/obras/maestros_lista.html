@@ -1,0 +1,29 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Maestros · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Maestros</h1>
+<p><a class="boton" href="{% url 'maestro_nuevo' %}">+ Nuevo maestro</a></p>
+
+{% if maestros %}
+<table class="tabla">
+  <thead>
+    <tr><th>Nombre</th><th>Cargo</th><th>Salario por día</th><th>CI</th><th>Sangre</th><th>Contacto de emergencia</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for m in maestros %}
+    <tr>
+      <td>{{ m.nombre }}<br><small class="subtitulo">usuario: {{ m.usuario.username }}</small></td>
+      <td>{{ m.cargo|default:"—" }}</td>
+      <td>${{ m.salario }}</td>
+      <td>{{ m.ci|default:"—" }}</td>
+      <td>{{ m.tipo_sangre|default:"—" }}</td>
+      <td>{{ m.contacto_emergencia|default:"—" }}</td>
+      <td><a href="{% url 'maestro_editar' m.pk %}">Editar</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">Todavía no hay maestros. Crea el primero.</p>
+{% endif %}
+{% endblock %}

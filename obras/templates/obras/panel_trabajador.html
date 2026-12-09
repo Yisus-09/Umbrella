@@ -1,0 +1,24 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Mi panel · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Mi panel</h1>
+<p class="subtitulo">Hola, {{ user.username }}. Aquí ves solo tu información.</p>
+
+<section class="tarjetas">
+  <article class="tarjeta">
+    <h2>Mi salario por día</h2>
+    <p class="numero">${{ user.perfil.salario }}</p>
+  </article>
+  <article class="tarjeta">
+    <h2>Mis obras</h2>
+    <p class="numero">{{ total_obras }}</p>
+    <a class="boton" href="{% url 'obras_lista' %}">Ver mis obras</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Mis días trabajados</h2>
+    <a class="boton" href="{% url 'mi_asistencia' %}">Ver mis días</a>
+  </article>
+  <article class="tarjeta"><h2>Mis avances</h2><p class="pronto">Próximamente: registrar lo que hiciste hoy.</p></article>
+  <article class="tarjeta"><h2>Mi salario</h2><p class="pronto">Próximamente: días trabajados y pagos.</p></article>
+</section>
+{% endblock %}

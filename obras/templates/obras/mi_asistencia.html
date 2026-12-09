@@ -1,0 +1,26 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Mis días · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Mis días trabajados</h1>
+
+<section class="tarjetas">
+  <article class="tarjeta"><h2>Total de días</h2><p class="numero">{{ dias }}</p></article>
+</section>
+
+{% if registros %}
+<table class="tabla">
+  <thead><tr><th>Fecha</th><th>Obra</th><th>Parte del día</th></tr></thead>
+  <tbody>
+    {% for r in registros %}
+    <tr>
+      <td>{{ r.fecha|date:"d/m/Y" }}</td>
+      <td>{{ r.obra.nombre }}</td>
+      <td>{{ r.fraccion_dia }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">Todavía no tienes días registrados.</p>
+{% endif %}
+{% endblock %}

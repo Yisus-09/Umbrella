@@ -1,0 +1,14 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}{{ titulo }} · UMBRELLA{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'obra_detalle' obra.pk %}">&larr; Volver a {{ obra.nombre }}</a></p>
+<section class="panel-form">
+  <form class="formulario" method="post">
+    {% csrf_token %}
+    <h1>{{ titulo }}</h1>
+    <p class="subtitulo">Disponible para repartir: <strong>{{ disponible }}%</strong></p>
+    {{ form.as_p }}
+    <button class="boton" type="submit">Guardar meta</button>
+  </form>
+</section>
+{% endblock %}

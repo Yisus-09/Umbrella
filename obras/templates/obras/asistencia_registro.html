@@ -1,0 +1,37 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Asistencia · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Asistencia</h1>
+<p class="subtitulo">Marca quién fue a cada obra en la fecha elegida.</p>
+
+<form class="fila" method="get">
+  <label for="fecha">Fecha</label>
+  <input id="fecha" type="date" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+  <button class="boton" type="submit">Ver fecha</button>
+</form>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+
+  {% for bloque in bloques %}
+  <section class="tarjeta bloque">
+    <h2>{{ bloque.obra.nombre }}</h2>
+    {% if bloque.trabajadores %}
+      {% for item in bloque.trabajadores %}
+      <label class="casilla">
+        <input type="checkbox" name="obra_{{ bloque.obra.pk }}" value="{{ item.perfil.pk }}" {% if item.marcado %}checked{% endif %}>
+        {{ item.perfil.nombre }}
+      </label>
+      {% endfor %}
+    {% else %}
+      <p class="subtitulo">Esta obra no tiene trabajadores asignados.</p>
+    {% endif %}
+  </section>
+  {% empty %}
+  <p class="subtitulo">No hay obras activas. Crea una obra y asígnale trabajadores.</p>
+  {% endfor %}
+
+  {% if bloques %}<button class="boton" type="submit">Guardar asistencia del {{ fecha|date:"d/m/Y" }}</button>{% endif %}
+</form>
+{% endblock %}

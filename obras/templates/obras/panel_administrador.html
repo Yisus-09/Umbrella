@@ -1,0 +1,50 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Panel del administrador · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>Panel del administrador</h1>
+<p class="subtitulo">Hola, {{ user.username }}. Tienes control total del sistema.</p>
+
+<section class="tarjetas">
+  <article class="tarjeta"><h2>Arquitectos</h2><p class="numero">{{ total_arquitectos }}</p></article>
+  <article class="tarjeta">
+    <h2>Maestros</h2>
+    <p class="numero">{{ total_trabajadores }}</p>
+    <a class="boton" href="{% url 'maestros_lista' %}">Ver maestros</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Obras</h2>
+    <p class="numero">{{ total_obras }}</p>
+    <a class="boton" href="{% url 'obras_lista' %}">Ver obras</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Asistencia</h2>
+    <p>Registra quién fue a cada obra.</p>
+    <a class="boton" href="{% url 'asistencia_registro' %}">Registrar asistencia</a>
+  </article>
+  <article class="tarjeta">
+    <h2>Gestionar cuentas</h2>
+    <p>Crear usuarios, cambiar roles y tarifas.</p>
+    <a class="boton" href="{% url 'admin:index' %}">Abrir administración</a>
+  </article>
+</section>
+
+<h2>Usuarios</h2>
+<table class="tabla">
+  <thead><tr><th>Usuario</th><th>Rol</th><th>Salario por día</th></tr></thead>
+  <tbody>
+    {% for u in usuarios %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.perfil.get_tipo_display|default:"Sin perfil" }}</td>
+      <td>${{ u.perfil.salario|default:"0.00" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Próximamente</h2>
+<ul class="pronto">
+  <li>Corregir avances ya aprobados</li>
+  <li>Auditoría de cambios</li>
+</ul>
+{% endblock %}
