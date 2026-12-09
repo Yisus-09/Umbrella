@@ -2,7 +2,7 @@
 
 Sistema web para gestionar obras de construcción: personal, avances, asistencia, inventario y presupuestos.
 
-Hecho con Python, Django 3.2 y SQLite.
+Hecho con Python 3.12, Django 5.2 y SQLite en desarrollo. En producción usa PostgreSQL.
 
 ## Roles
 
@@ -22,6 +22,17 @@ $env:DJANGO_SECRET_KEY = & .\.venv\Scripts\python.exe -c "from django.core.manag
 Genera la clave en la terminal y no la subas al repositorio. En un hosting, configura `DJANGO_SECRET_KEY` como variable de entorno.
 
 Luego abre http://127.0.0.1:8000/
+
+## Despliegue en Vercel
+
+Vercel detecta Django desde `manage.py` y usa Python 3.12. En el proyecto de Vercel:
+
+1. Importa el repositorio y selecciona la rama `version-local-django`.
+2. Conecta una base PostgreSQL y asegúrate de que su URL esté disponible como `DATABASE_URL`.
+3. Configura `DJANGO_SECRET_KEY` con una clave aleatoria, `DJANGO_ALLOWED_HOSTS` con el dominio (sin `https://`) y `DJANGO_DEBUG=False`.
+4. Después de configurar la base, aplica las migraciones con `python manage.py migrate`.
+
+No subas la URL de PostgreSQL ni la clave al repositorio. Vercel sirve los archivos estáticos usando `STATIC_ROOT`.
 
 ## Estructura del proyecto
 
