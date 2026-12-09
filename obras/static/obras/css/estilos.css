@@ -55,7 +55,8 @@ h1 { font-size: 1.8rem; margin: 0 0 6px; }
 }
 .formulario label { display: block; margin: 14px 0 4px; font-weight: 500; }
 .formulario input[type="text"],
-.formulario input[type="password"] {
+.formulario input[type="password"],
+.formulario input[type="date"] {
   width: 100%;
   padding: 10px;
   border: 1px solid var(--linea);
@@ -104,6 +105,8 @@ h1 { font-size: 1.8rem; margin: 0 0 6px; }
 .ok { color: #2f6b3f; font-weight: 500; }
 .numero { font-size: 2rem; font-weight: 700; margin: 0; color: var(--acento); }
 .pronto { color: var(--suave); font-style: italic; }
+.progreso { height: 18px; overflow: hidden; border-radius: 999px; background: #e3edf2; }
+.progreso-relleno { height: 100%; background: var(--acento); }
 
 .tabla {
   width: 100%;

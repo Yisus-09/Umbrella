@@ -3,7 +3,7 @@ from decimal import Decimal
 from django import forms
 from django.contrib.auth.models import User
 
-from .models import LineaApu, MetaObra, Obra, Perfil, Rubro
+from .models import AvanceMeta, LineaApu, MetaObra, Obra, Perfil, Rubro
 
 
 class ObraForm(forms.ModelForm):
@@ -41,6 +41,29 @@ class MetaForm(forms.ModelForm):
         if usado + peso > 100:
             raise forms.ValidationError(f'Los pesos no pueden pasar de 100%. Solo quedan {100 - usado}%.')
         return peso
+
+
+class AvanceMetaForm(forms.ModelForm):
+    class Meta:
+        model = AvanceMeta
+        fields = ['semana_inicio', 'porcentaje', 'observacion']
+        widgets = {
+            'semana_inicio': forms.DateInput(attrs={'type': 'date'}),
+            'porcentaje': forms.NumberInput(attrs={'min': '0', 'max': '100', 'step': '0.01'}),
+            'observacion': forms.Textarea(attrs={'rows': 3}),
+        }
+
+    def __init__(self, *args, meta, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.meta = meta
+
+    def clean_semana_inicio(self):
+        semana_inicio = self.cleaned_data['semana_inicio']
+        if semana_inicio.weekday() != 0:
+            raise forms.ValidationError('Elige el lunes de la semana que estás reportando.')
+        if self.meta.avances.filter(semana_inicio=semana_inicio).exists():
+            raise forms.ValidationError('Ya existe un avance para esta meta y semana.')
+        return semana_inicio
 
 
 class MaestroForm(forms.Form):

@@ -7,8 +7,10 @@ Hecho con Python 3.12, Django 5.2 y SQLite en desarrollo. En producción usa Pos
 ## Roles
 
 - **Administrador:** puede hacer todo.
-- **Arquitecto:** crea obras, revisa avances y registra asistencia.
-- **Trabajador:** registra sus avances y ve solo su información.
+- **Arquitecto:** crea obras, registra avances semanales por meta y asistencia.
+- **Trabajador:** consulta el avance general de sus obras y sus propios días trabajados.
+
+El avance general se calcula con el último porcentaje de cada meta, ponderado por el peso planificado. Administradores y arquitectos pueden guardar un registro por meta y semana (la semana comienza en lunes); el historial detallado solo está disponible para ellos.
 
 ## Cómo ejecutarlo
 
@@ -58,6 +60,6 @@ La aplicación se organiza por responsabilidad: `vistas.py` recibe las solicitud
 - [x] Maestros (ficha completa)
 - [x] Rubros y APU
 - [x] Asistencia
-- [ ] Avances
+- [x] Avances semanales de obra
 - [ ] Pagos
 - [ ] Inventario y presupuestos

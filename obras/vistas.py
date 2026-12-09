@@ -1,14 +1,15 @@
 from datetime import date
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Sum
+from django.db.models import OuterRef, Subquery, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import LineaApuForm, MaestroForm, MetaForm, ObraForm, RubroForm
-from .models import Asistencia, LineaApu, MetaObra, Obra, Perfil, Rubro
+from .forms import AvanceMetaForm, LineaApuForm, MaestroForm, MetaForm, ObraForm, RubroForm
+from .models import Asistencia, AvanceMeta, LineaApu, MetaObra, Obra, Perfil, Rubro
 
 
 def obtener_perfil(usuario):
@@ -78,11 +79,43 @@ def obra_detalle(request, pk):
         obra = get_object_or_404(perfil.obras, pk=pk)
     else:
         obra = get_object_or_404(Obra, pk=pk)
+    ultimo_avance = AvanceMeta.objects.filter(meta_id=OuterRef('pk')).order_by('-semana_inicio', '-pk')
+    metas = list(obra.metas.annotate(
+        progreso_actual=Subquery(ultimo_avance.values('porcentaje')[:1]),
+        semana_avance_actual=Subquery(ultimo_avance.values('semana_inicio')[:1]),
+    ))
+    porcentaje_avance = sum(
+        (
+            meta.peso * (meta.progreso_actual or Decimal('0')) / Decimal('100')
+            for meta in metas
+        ),
+        Decimal('0'),
+    ).quantize(Decimal('0.01'))
+    trabajadores = list(obra.trabajadores.select_related('usuario'))
+    dias_por_trabajador = {
+        registro['perfil_id']: registro['dias']
+        for registro in Asistencia.objects.filter(obra=obra)
+        .values('perfil_id')
+        .annotate(dias=Sum('fraccion_dia'))
+    }
+    for trabajador in trabajadores:
+        trabajador.dias_trabajados = dias_por_trabajador.get(trabajador.pk, Decimal('0'))
     contexto = {
         'obra': obra,
         'es_gestor': perfil.tipo != 'trabajador',
         'total_pesos': obra.total_pesos(),
         'faltante': 100 - obra.total_pesos(),
+        'metas': metas,
+        'porcentaje_avance': porcentaje_avance,
+        'historial_avances': (
+            AvanceMeta.objects.filter(meta__obra=obra).select_related(
+                'meta', 'registrado_por__usuario'
+            )
+            if perfil.tipo != 'trabajador'
+            else []
+        ),
+        'trabajadores': trabajadores,
+        'dias_trabajados_obra': dias_por_trabajador.get(perfil.pk, Decimal('0')),
     }
     return render(request, 'obras/obra_detalle.html', contexto)
 
@@ -140,6 +173,23 @@ def meta_eliminar(request, pk):
         meta.delete()
         messages.success(request, 'Meta eliminada.')
     return redirect('obra_detalle', pk=obra_pk)
+
+
+@login_required
+def avance_meta_nuevo(request, meta_pk):
+    perfil = obtener_perfil(request.user)
+    if perfil.tipo not in ('administrador', 'arquitecto'):
+        return redirect('inicio')
+    meta = get_object_or_404(MetaObra.objects.select_related('obra'), pk=meta_pk)
+    form = AvanceMetaForm(request.POST or None, meta=meta)
+    if form.is_valid():
+        avance = form.save(commit=False)
+        avance.meta = meta
+        avance.registrado_por = perfil
+        avance.save()
+        messages.success(request, 'Avance semanal registrado.')
+        return redirect('obra_detalle', pk=meta.obra_id)
+    return render(request, 'obras/avance_form.html', {'form': form, 'meta': meta})
 
 
 # ---------- Asistencia ----------

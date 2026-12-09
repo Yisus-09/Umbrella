@@ -4,7 +4,7 @@ from django.urls import reverse
 
 from decimal import Decimal
 
-from .models import Asistencia, MetaObra, Obra, Perfil
+from .models import Asistencia, AvanceMeta, MetaObra, Obra, Perfil
 
 
 class PanelesTests(TestCase):
@@ -105,6 +105,106 @@ class ObrasTests(TestCase):
         pagina = self.client.get(reverse('obra_detalle', args=[self.casa.pk]))
         self.assertContains(pagina, 'Cimentación')
         self.assertContains(pagina, 'Faltan 70')
+
+    def test_avance_ponderado_visible_al_trabajador_sin_revelar_metas(self):
+        cimentacion = MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=60)
+        estructura = MetaObra.objects.create(obra=self.casa, nombre='Estructura', peso=40)
+        AvanceMeta.objects.create(
+            meta=cimentacion, semana_inicio='2026-11-23', porcentaje=20
+        )
+        AvanceMeta.objects.create(
+            meta=cimentacion, semana_inicio='2026-11-30', porcentaje=50
+        )
+        AvanceMeta.objects.create(
+            meta=estructura, semana_inicio='2026-11-30', porcentaje=25
+        )
+        self.client.force_login(self.trabajador)
+
+        pagina = self.client.get(reverse('obra_detalle', args=[self.casa.pk]))
+
+        self.assertContains(pagina, '40,00%')
+        self.assertContains(pagina, 'aria-valuenow="40.00"')
+        self.assertNotContains(pagina, 'Cimentación')
+        self.assertNotContains(pagina, 'Estructura')
+        self.assertNotContains(pagina, '60%')
+
+    def test_arquitecto_registra_avance_semanal(self):
+        meta = MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=100)
+        self.client.force_login(self.arquitecto)
+
+        respuesta = self.client.post(reverse('avance_meta_nuevo', args=[meta.pk]), {
+            'semana_inicio': '2026-12-07',
+            'porcentaje': '37.50',
+            'observacion': 'Cimientos terminados.',
+        })
+
+        self.assertRedirects(respuesta, reverse('obra_detalle', args=[self.casa.pk]))
+        avance = AvanceMeta.objects.get(meta=meta)
+        self.assertEqual(avance.porcentaje, Decimal('37.50'))
+        self.assertEqual(avance.registrado_por, self.arquitecto.perfil)
+        detalle = self.client.get(reverse('obra_detalle', args=[self.casa.pk]))
+        self.assertContains(detalle, '07/12/2026')
+        self.assertContains(detalle, 'Cimientos terminados.')
+
+    def test_no_se_repite_avance_de_meta_en_la_misma_semana(self):
+        meta = MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=100)
+        AvanceMeta.objects.create(
+            meta=meta, semana_inicio='2026-11-30', porcentaje=20
+        )
+        self.client.force_login(self.arquitecto)
+
+        respuesta = self.client.post(reverse('avance_meta_nuevo', args=[meta.pk]), {
+            'semana_inicio': '2026-11-30',
+            'porcentaje': '30',
+            'observacion': '',
+        })
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.context['form'].has_error('semana_inicio'))
+        self.assertEqual(AvanceMeta.objects.filter(meta=meta).count(), 1)
+
+    def test_avance_semanal_solo_acepta_lunes(self):
+        meta = MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=100)
+        self.client.force_login(self.arquitecto)
+
+        respuesta = self.client.post(reverse('avance_meta_nuevo', args=[meta.pk]), {
+            'semana_inicio': '2026-12-08',
+            'porcentaje': '50',
+        })
+
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.context['form'].has_error('semana_inicio'))
+        self.assertFalse(AvanceMeta.objects.filter(meta=meta).exists())
+
+    def test_trabajador_no_puede_registrar_avance(self):
+        meta = MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=100)
+        self.client.force_login(self.trabajador)
+
+        respuesta = self.client.post(reverse('avance_meta_nuevo', args=[meta.pk]), {
+            'semana_inicio': '2026-12-07',
+            'porcentaje': '50',
+        })
+
+        self.assertRedirects(respuesta, reverse('inicio'), fetch_redirect_response=False)
+        self.assertFalse(AvanceMeta.objects.filter(meta=meta).exists())
+
+    def test_detalle_muestra_los_dias_trabajados_segun_el_rol(self):
+        Asistencia.objects.create(
+            perfil=self.perfil_trab,
+            obra=self.casa,
+            fecha='2026-11-23',
+            tarifa_aplicada=25,
+            fraccion_dia=Decimal('0.5000'),
+        )
+
+        self.client.force_login(self.trabajador)
+        pagina_trabajador = self.client.get(reverse('obra_detalle', args=[self.casa.pk]))
+        self.assertContains(pagina_trabajador, 'Tus días trabajados en esta obra:')
+        self.assertContains(pagina_trabajador, '0,50')
+
+        self.client.force_login(self.arquitecto)
+        pagina_arquitecto = self.client.get(reverse('obra_detalle', args=[self.casa.pk]))
+        self.assertContains(pagina_arquitecto, '0,50 días trabajados')
 
     def test_los_pesos_no_pueden_pasar_de_100(self):
         MetaObra.objects.create(obra=self.casa, nombre='Cimentación', peso=60)

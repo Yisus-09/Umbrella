@@ -1,8 +1,16 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
+
+
+def lunes_de_semana_actual():
+    hoy = timezone.localdate()
+    return hoy - timedelta(days=hoy.weekday())
 
 
 class Perfil(models.Model):
@@ -204,3 +212,41 @@ class MetaObra(models.Model):
 
     def __str__(self):
         return f'{self.nombre} ({self.peso}%)'
+
+
+class AvanceMeta(models.Model):
+    meta = models.ForeignKey(MetaObra, on_delete=models.CASCADE, related_name='avances')
+    semana_inicio = models.DateField('Semana iniciada el', default=lunes_de_semana_actual)
+    porcentaje = models.DecimalField(
+        'Avance de la meta (%)',
+        max_digits=5,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0')), MaxValueValidator(Decimal('100'))],
+    )
+    observacion = models.TextField('Observación', blank=True)
+    registrado_por = models.ForeignKey(
+        Perfil,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='avances_registrados',
+    )
+
+    class Meta:
+        ordering = ['-semana_inicio', '-pk']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['meta', 'semana_inicio'],
+                name='un_avance_por_meta_y_semana',
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.semana_inicio and self.semana_inicio.weekday() != 0:
+            raise ValidationError({
+                'semana_inicio': 'La semana debe comenzar en lunes.',
+            })
+
+    def __str__(self):
+        return f'{self.meta.nombre} - {self.semana_inicio}: {self.porcentaje}%'

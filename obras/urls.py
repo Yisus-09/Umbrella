@@ -14,6 +14,7 @@ urlpatterns = [
     path('obras/<int:pk>/editar/', vistas.obra_editar, name='obra_editar'),
     path('obras/<int:obra_pk>/metas/nueva/', vistas.meta_nueva, name='meta_nueva'),
     path('metas/<int:pk>/eliminar/', vistas.meta_eliminar, name='meta_eliminar'),
+    path('metas/<int:meta_pk>/avances/nuevo/', vistas.avance_meta_nuevo, name='avance_meta_nuevo'),
 
     path('maestros/', vistas.maestros_lista, name='maestros_lista'),
     path('maestros/nuevo/', vistas.maestro_nuevo, name='maestro_nuevo'),
