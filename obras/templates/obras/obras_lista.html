@@ -1,0 +1,28 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Obras · UMBRELLA{% endblock %}
+{% block contenido %}
+<h1>{% if es_gestor %}Obras{% else %}Mis obras{% endif %}</h1>
+
+{% if es_gestor %}
+<p><a class="boton" href="{% url 'obra_nueva' %}">+ Nueva obra</a></p>
+{% endif %}
+
+{% if obras %}
+<table class="tabla">
+  <thead><tr><th>Obra</th><th>Estado</th><th>Trabajadores</th></tr></thead>
+  <tbody>
+    {% for obra in obras %}
+    <tr>
+      <td><a href="{% url 'obra_detalle' obra.pk %}">{{ obra.nombre }}</a></td>
+      <td>{{ obra.get_estado_display }}</td>
+      <td>{{ obra.trabajadores.count }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">
+  {% if es_gestor %}Todavía no hay obras. Crea la primera.{% else %}Aún no te han asignado a ninguna obra.{% endif %}
+</p>
+{% endif %}
+{% endblock %}

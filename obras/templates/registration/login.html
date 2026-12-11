@@ -1,0 +1,24 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Iniciar sesión · UMBRELLA{% endblock %}
+{% block contenido %}
+<section class="panel-login">
+  <form class="formulario" method="post" novalidate>
+    {% csrf_token %}
+    <h1>Hola de nuevo <span aria-hidden="true">👇</span></h1>
+    <p class="subtitulo">Ingresa tus datos para acceder a tu cuenta.</p>
+
+    {% if form.errors %}
+    <p class="error" role="alert">Usuario o contraseña incorrectos.</p>
+    {% endif %}
+
+    <label for="id_username">Usuario</label>
+    <input id="id_username" name="username" type="text" autocomplete="username" required autofocus>
+
+    <label for="id_password">Contraseña</label>
+    <input id="id_password" name="password" type="password" autocomplete="current-password" required>
+
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="boton" type="submit">Iniciar sesión</button>
+  </form>
+</section>
+{% endblock %}

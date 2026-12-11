@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}UMBRELLA{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'obras/css/estilos.css' %}">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{% url 'inicio' %}">UMBRELLA</a>
+    {% if user.is_authenticated %}
+    <nav class="menu" aria-label="Principal">
+      <a href="{% url 'inicio' %}">Mi panel</a>
+      <a href="{% url 'obras_lista' %}">{% if user.perfil.tipo == 'trabajador' %}Mis obras{% else %}Obras{% endif %}</a>
+      {% if user.perfil.tipo == 'trabajador' %}
+        <a href="{% url 'mi_asistencia' %}">Mis días</a>
+      {% else %}
+        <a href="{% url 'maestros_lista' %}">Maestros</a>
+        <a href="{% url 'asistencia_registro' %}">Asistencia</a>
+      {% endif %}
+    </nav>
+    <form class="sesion" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <span>{{ user.username }} · {{ user.perfil.get_tipo_display }}</span>
+      <button class="boton boton-claro" type="submit">Salir</button>
+    </form>
+    {% endif %}
+  </header>
+
+  <main class="contenedor">
+    {% if messages %}
+    <ul class="mensajes">
+      {% for mensaje in messages %}<li class="{{ mensaje.tags }}">{{ mensaje }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+</body>
+</html>

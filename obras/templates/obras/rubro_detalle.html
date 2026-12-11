@@ -1,0 +1,65 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}{{ rubro.descripcion }} · APU · UMBRELLA{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'obra_detalle' rubro.obra.pk %}">&larr; Volver a {{ rubro.obra.nombre }}</a></p>
+<h1>{{ rubro.descripcion }}</h1>
+<p class="subtitulo">
+  APU para 1 {{ rubro.get_unidad_display }} · Cantidad en la obra: {{ rubro.cantidad }} {{ rubro.get_unidad_display }}
+</p>
+<p>
+  <a class="boton" href="{% url 'rubro_editar' rubro.pk %}">Editar rubro</a>
+  <form class="en-linea" method="post" action="{% url 'rubro_eliminar' rubro.pk %}">
+    {% csrf_token %}
+    <button class="boton boton-peligro" type="submit">Eliminar rubro</button>
+  </form>
+</p>
+
+{% for grupo in grupos %}
+<h2>{{ grupo.nombre }}</h2>
+{% if grupo.lineas %}
+<table class="tabla">
+  <thead><tr><th>Descripción</th><th>Unidad</th><th>Cantidad</th><th>Costo unitario</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+    {% for l in grupo.lineas %}
+    <tr>
+      <td>{{ l.descripcion }}</td>
+      <td>{{ l.unidad }}</td>
+      <td>{{ l.cantidad }}</td>
+      <td>${{ l.costo_unitario }}</td>
+      <td>${{ l.subtotal }}</td>
+      <td>
+        <form method="post" action="{% url 'linea_eliminar' l.pk %}">
+          {% csrf_token %}
+          <button class="boton boton-peligro" type="submit">Quitar</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    <tr><th colspan="4">Subtotal {{ grupo.nombre|lower }}</th><th colspan="2">${{ grupo.subtotal }}</th></tr>
+  </tbody>
+</table>
+{% else %}
+<p class="subtitulo">Sin líneas.</p>
+{% endif %}
+{% endfor %}
+
+<h2>Resumen del precio unitario</h2>
+<table class="tabla">
+  <tbody>
+    <tr><td>Costo directo</td><td>${{ rubro.costo_directo }}</td></tr>
+    <tr><td>Indirectos ({{ rubro.indirectos }}%)</td><td>${{ rubro.monto_indirectos }}</td></tr>
+    <tr><td>Utilidad ({{ rubro.utilidad }}%)</td><td>${{ rubro.monto_utilidad }}</td></tr>
+    <tr><th>Precio unitario</th><th>${{ rubro.precio_unitario }}</th></tr>
+    <tr><th>Total del rubro ({{ rubro.cantidad }} × ${{ rubro.precio_unitario }})</th><th>${{ rubro.total }}</th></tr>
+  </tbody>
+</table>
+
+<section class="panel-form">
+  <form class="formulario" method="post">
+    {% csrf_token %}
+    <h2>Agregar línea al APU</h2>
+    {{ form.as_p }}
+    <button class="boton" type="submit">Agregar línea</button>
+  </form>
+</section>
+{% endblock %}

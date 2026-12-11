@@ -1,0 +1,14 @@
+{% extends 'obras/base.html' %}
+{% block titulo %}Registrar avance · UMBRELLA{% endblock %}
+{% block contenido %}
+<p><a href="{% url 'obra_detalle' meta.obra.pk %}">&larr; Volver a {{ meta.obra.nombre }}</a></p>
+<section class="formulario panel-form">
+  <h1>Avance semanal</h1>
+  <p class="subtitulo">{{ meta.nombre }} · peso de la obra: {{ meta.peso }}%</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="boton" type="submit">Guardar avance</button>
+  </form>
+</section>
+{% endblock %}
